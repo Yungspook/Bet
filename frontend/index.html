@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArbHunter Pro</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --page: #0b1020;
+      --nav: #101828;
+      --panel: #1a2037;
+      --panel-2: #111a2b;
+      --cell: #0d1424;
+      --border: #2c3658;
+      --text: #edf2fb;
+      --muted: #98a3bb;
+      --dim: #65718c;
+      --blue: #4f86ff;
+      --violet: #7a4df5;
+      --green: #16db7d;
+      --yellow: #ffd84a;
+      --red: #d8113a;
+    }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+    button, input, select { font: inherit; }
+    button {
+      min-height: 34px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #151b31;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--blue); }
+    .primary {
+      border: 0;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 280px 1fr 280px;
+      align-items: center;
+      height: 58px;
+      padding: 0 18px;
+      background: rgba(16, 24, 40, 0.98);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .brand, .nav, .actions, .sport-tabs, .section-head, .controls, .row-actions, .match-head, .tabs {
+      display: flex;
+      align-items: center;
+    }
+    .brand { gap: 10px; font-size: 22px; font-weight: 900; color: var(--blue); }
+    .brand .warn { color: var(--yellow); font-size: 21px; }
+    .brand .pro {
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--yellow);
+      color: #111;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .nav { justify-content: center; gap: 4px; }
+    .nav a {
+      min-width: 104px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      text-decoration: none;
+      font-weight: 800;
+    }
+    .nav a.active, .nav a:hover { background: linear-gradient(135deg, var(--blue), var(--violet)); color: #fff; }
+    .actions { justify-content: flex-end; gap: 14px; }
+    .clock { color: var(--dim); font-size: 12px; min-width: 62px; }
+    .refresh { border: 0; background: transparent; color: var(--muted); font-size: 17px; }
+    .sport-tabs {
+      gap: 10px;
+      min-height: 68px;
+      padding: 0 20px;
+      overflow-x: auto;
+      background: #101727;
+      border-bottom: 1px solid var(--border);
+    }
+    .sport-tabs button {
+      min-width: 106px;
+      border-radius: 18px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .sport-tabs button.active { background: linear-gradient(135deg, var(--blue), var(--violet)); color: #fff; border: 0; }
+    .container { width: min(1320px, calc(100% - 32px)); margin: 24px auto; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 14px;
+      align-items: center;
+      min-height: 96px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .stat-icon {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: rgba(22, 219, 125, .12);
+      color: var(--green);
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .stat-icon.yellow { background: rgba(255, 216, 74, .13); color: var(--yellow); }
+    .stat-icon.blue { background: rgba(79, 134, 255, .16); color: var(--blue); }
+    .stat strong { display: block; font-size: 30px; line-height: 1; }
+    .stat span:last-child { display: block; margin-top: 6px; color: var(--muted); font-weight: 700; }
+    .panel {
+      margin-bottom: 24px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .section-head { justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2 { font-size: 22px; }
+    .controls { gap: 14px; color: var(--muted); }
+    input[type="range"] { accent-color: var(--blue); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(44, 54, 88, .58);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+    tbody tr:hover { background: rgba(79, 134, 255, .06); }
+    .accent-line { border-left: 3px solid var(--yellow); }
+    .bookie {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .odd { color: var(--green); font-size: 16px; font-weight: 900; }
+    .profit {
+      display: inline-block;
+      min-width: 66px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(22, 219, 125, .14);
+      color: var(--green);
+      font-weight: 900;
+      text-align: center;
+    }
+    .profit.high { background: rgba(255, 216, 74, .16); color: var(--yellow); }
+    .row-actions { gap: 7px; }
+    .row-actions button { min-height: 26px; padding: 0 11px; font-size: 12px; }
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .match-card {
+      min-height: 260px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+    .match-head { justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .match-head h3 { font-size: 15px; }
+    .match-head p { color: var(--dim); font-size: 12px; }
+    .match-time {
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: rgba(216, 17, 58, .14);
+      color: #ff3f6b;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .tiny { min-height: 26px; padding: 0 12px; font-size: 12px; }
+    .market { margin-top: 12px; }
+    .market h4 { margin-bottom: 8px; color: var(--muted); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+    .odds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .odds-cell {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 49px;
+      padding: 9px 10px;
+      border-radius: 5px;
+      background: var(--cell);
+    }
+    .odds-cell small { display: block; margin-top: 4px; color: var(--dim); }
+    .odds-cell strong { color: var(--green); align-self: center; }
+    .calc-grid, .account-grid { display: grid; grid-template-columns: 340px 1fr; gap: 22px; }
+    .form, .result, .profile, .list {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+    .form { display: grid; gap: 14px; }
+    label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 800; }
+    input, select {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #090f1d;
+      color: var(--text);
+    }
+    .result { display: grid; align-content: center; min-height: 190px; color: var(--dim); text-align: center; }
+    .result-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(44, 54, 88, .58); color: var(--muted); text-align: left; }
+    .result-row strong { color: var(--text); }
+    .result-row.big strong { color: var(--green); font-size: 22px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .profile strong { display: block; font-size: 22px; }
+    .profile span, .profile p, .list .sub { color: var(--muted); }
+    .profile p { margin-top: 14px; }
+    .list { display: grid; gap: 10px; }
+    .list.wide { grid-column: 1 / -1; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border-radius: 7px; background: #0b1221; }
+    .empty { padding: 36px; color: var(--dim); text-align: center; font-style: italic; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      max-width: 420px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    .toast.error { background: #dc3152; }
+    .toast.success { background: var(--green); color: #06140c; }
+    @media (max-width: 980px) {
+      .topbar { grid-template-columns: 1fr; height: auto; gap: 12px; padding: 14px; }
+      .nav, .actions { justify-content: flex-start; overflow-x: auto; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-grid, .account-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .container { width: calc(100% - 20px); margin: 16px auto; }
+      .panel { padding: 16px; }
+      .stats, .match-grid { grid-template-columns: 1fr; }
+      .section-head, .controls { align-items: stretch; flex-direction: column; }
+      .odds-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useState } = React;
+    const colors = {
+      betika: "#e31b23", "1xbet": "#1a5c2e", sportpesa: "#1d4289", stake: "#20263a",
+      bet365: "#006b35", odibets: "#f7941d", betlion: "#b58500", "888bet": "#202020",
+      betway: "#002855", betking: "#9a6b00", sportybet: "#008f48", shabiki: "#f00518",
+      mozzartbet: "#c8102e", dafabet: "#005899"
+    };
+    const currencyOptions = ["KES", "USD", "EUR", "GBP", "NGN", "ZAR"];
+    const navItems = ["Dashboard", "Sample Matches", "Arbitrage", "Calculator", "Account"];
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, options);
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : null;
+      if (!response.ok) throw new Error(data?.error || "Request failed");
+      return data;
+    }
+    function formatTime(value) {
+      return new Intl.DateTimeFormat("en-KE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value.replace(" ", "T")));
+    }
+    function best(entries, key) {
+      return entries.reduce((winner, item) => key(item[1]) > key(winner[1]) ? item : winner);
+    }
+    function label(text) {
+      return String(text).replace("_", " ").replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function App() {
+      const [sports, setSports] = useState([]);
+      const [bookmakers, setBookmakers] = useState([]);
+      const [sport, setSport] = useState("all");
+      const [matches, setMatches] = useState({});
+      const [arbs, setArbs] = useState([]);
+      const [minProfit, setMinProfit] = useState(1);
+      const [clock, setClock] = useState("");
+      const [toast, setToast] = useState(null);
+      const [user, setUser] = useState(null);
+      const [authMode, setAuthMode] = useState("login");
+      const [auth, setAuth] = useState({ name: "", email: "", password: "" });
+      const [watchlist, setWatchlist] = useState([]);
+      const [bets, setBets] = useState([]);
+      const [calc, setCalc] = useState({ odd1: "2.10", odd2: "1.95", stake: "10000", currency: "KES" });
+      const [calcResult, setCalcResult] = useState(null);
+      const matchRows = useMemo(() => Object.entries(matches), [matches]);
+
+      function notify(message, type = "info") {
+        setToast({ message, type });
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => setToast(null), 2800);
+      }
+      async function loadMatches(nextSport = sport) {
+        const query = nextSport === "all" ? "" : "?sport=" + encodeURIComponent(nextSport);
+        setMatches(await api("/api/matches" + query));
+      }
+      async function loadArbs(value = minProfit) {
+        setArbs(await api("/api/arbitrage?min_profit=" + encodeURIComponent(value)));
+      }
+      async function refreshAll() {
+        await Promise.all([loadMatches(), loadArbs()]);
+        notify("Sample data refreshed.", "success");
+      }
+      async function loadAccount() {
+        const session = await api("/api/auth/me");
+        setUser(session.user);
+        if (session.user) {
+          setWatchlist(await api("/api/watchlist"));
+          setBets(await api("/api/simulated-bets"));
+        }
+      }
+      async function submitAuth(event) {
+        event.preventDefault();
+        try {
+          const result = await api(authMode === "register" ? "/api/auth/register" : "/api/auth/login", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(auth)
+          });
+          setUser(result.user);
+          setWatchlist(await api("/api/watchlist"));
+          setBets(await api("/api/simulated-bets"));
+          notify("Signed in.", "success");
+        } catch (error) { notify(error.message, "error"); }
+      }
+      async function logout() {
+        await api("/api/auth/logout", { method: "POST" });
+        setUser(null); setWatchlist([]); setBets([]);
+      }
+      async function saveMatch(matchName) {
+        if (!user) { document.getElementById("account").scrollIntoView({ behavior: "smooth" }); notify("Sign in to save matches."); return; }
+        setWatchlist(await api("/api/watchlist", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ match: matchName })
+        }));
+      }
+      async function removeMatch(matchName) {
+        setWatchlist(await api("/api/watchlist", {
+          method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ match: matchName })
+        }));
+      }
+      async function simulate(arb) {
+        if (!user) { document.getElementById("account").scrollIntoView({ behavior: "smooth" }); notify("Sign in to save simulated bets."); return; }
+        await api("/api/simulated-bets", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...arb, total_stake: Number(calc.stake), currency: calc.currency })
+        });
+        setBets(await api("/api/simulated-bets"));
+        notify("Simulated bet saved.", "success");
+      }
+      async function calculate(event) {
+        event.preventDefault();
+        try {
+          setCalcResult(await api("/api/calculator", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ odd1: Number(calc.odd1), odd2: Number(calc.odd2), stake: Number(calc.stake), currency: calc.currency })
+          }));
+        } catch (error) { setCalcResult({ error: error.message }); }
+      }
+      function useArbOdds(odd1, odd2) {
+        setCalc({ ...calc, odd1: String(odd1), odd2: String(odd2) });
+        document.getElementById("calculator").scrollIntoView({ behavior: "smooth" });
+      }
+
+      useEffect(() => {
+        const tick = () => setClock(new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        tick();
+        const timer = setInterval(tick, 1000);
+        Promise.all([api("/api/sports"), api("/api/bookmakers"), loadMatches("all"), loadArbs(1), loadAccount()])
+          .then(([sportList, bookieList]) => { setSports(sportList); setBookmakers(bookieList); })
+          .catch(error => notify(error.message, "error"));
+        return () => clearInterval(timer);
+      }, []);
+
+      return (
+        <>
+          <header className="topbar">
+            <div className="brand"><span className="warn">△</span><span>ArbHunter</span><span className="pro">PRO</span></div>
+            <nav className="nav">{navItems.map(item => <a className={item === "Dashboard" ? "active" : ""} href={"#" + item.toLowerCase().replace(" ", "-")} key={item}>{item}</a>)}</nav>
+            <div className="actions"><span className="clock">{clock}</span><button onClick={() => document.getElementById("account").scrollIntoView({ behavior: "smooth" })}>{user ? user.name : "Sign In"}</button><button className="refresh" onClick={refreshAll}>↻ Refresh</button></div>
+          </header>
+
+          <div className="sport-tabs">
+            {["all", ...sports].map(name => <button className={sport === name ? "active" : ""} key={name} onClick={() => { setSport(name); loadMatches(name); }}>{name === "all" ? "All Sports" : name}</button>)}
+          </div>
+
+          <main id="dashboard" className="container">
+            <section className="stats">
+              <Stat icon="●" value={matchRows.length} label="Sample Matches" />
+              <Stat icon="△" color="yellow" value={arbs.length} label="Arb Opportunities" />
+              <Stat icon="★" color="blue" value={bookmakers.length || 14} label="Bookmakers Tracked" />
+              <Stat icon="$" value={arbs[0] ? arbs[0].profit_pct + "%" : "0%"} label="Best Arb Profit" />
+            </section>
+
+            <section id="arbitrage" className="panel">
+              <div className="section-head">
+                <h1>△ Arbitrage Opportunities</h1>
+                <div className="controls"><span>Min Profit:</span><input type="range" min="0" max="10" step="0.5" value={minProfit} onChange={e => { setMinProfit(e.target.value); loadArbs(e.target.value); }} /><span>{minProfit}%</span><button className="primary" onClick={() => loadArbs()}>Scan Now</button></div>
+              </div>
+              <div className="table-wrap"><ArbTable arbs={arbs} simulate={simulate} useArbOdds={useArbOdds} /></div>
+            </section>
+
+            <section id="sample-matches" className="panel">
+              <div className="section-head"><h2>Sample Upcoming Matches & Odds Comparison</h2><button onClick={() => loadMatches()}>↻ Refresh Odds</button></div>
+              <div className="match-grid">{matchRows.map(([name, data]) => <MatchCard key={name} name={name} data={data} saveMatch={saveMatch} />)}</div>
+            </section>
+
+            <section id="calculator" className="panel">
+              <div className="section-head"><h2>Arbitrage Calculator</h2></div>
+              <div className="calc-grid">
+                <form className="form" onSubmit={calculate}>
+                  <Field label="Outcome 1 Odds" type="number" step="0.01" value={calc.odd1} onChange={odd1 => setCalc({ ...calc, odd1 })} />
+                  <Field label="Outcome 2 Odds" type="number" step="0.01" value={calc.odd2} onChange={odd2 => setCalc({ ...calc, odd2 })} />
+                  <Field label="Total Stake" type="number" step="100" value={calc.stake} onChange={stake => setCalc({ ...calc, stake })} />
+                  <label>Currency<select value={calc.currency} onChange={e => setCalc({ ...calc, currency: e.target.value })}>{currencyOptions.map(c => <option key={c}>{c}</option>)}</select></label>
+                  <button className="primary" type="submit">Calculate</button>
+                </form>
+                <div className="result"><CalcResult result={calcResult} /></div>
+              </div>
+            </section>
+
+            <section id="account" className="panel">
+              <div className="section-head"><h2>Account & Simulated Betting</h2>{user && <button onClick={logout}>Log Out</button>}</div>
+              <div className="account-grid">
+                {user ? <div className="profile"><strong>{user.name}</strong><span>{user.email}</span><p>Saved watchlist and simulated bets are stored locally in SQLite for development.</p></div> : <AuthForm auth={auth} setAuth={setAuth} mode={authMode} setMode={setAuthMode} submit={submitAuth} />}
+                <List title="Watchlist" empty={user ? "No saved matches yet." : "Sign in to save matches."} items={watchlist} render={item => <><span>{item.match_name}</span><button className="tiny" onClick={() => removeMatch(item.match_name)}>Remove</button></>} />
+                <List wide title="Simulated Bet History" empty="Use an arbitrage row to save a simulated bet." items={bets} render={bet => <><div><strong>{bet.match_name}</strong><div className="sub">{bet.market} | {bet.bookie1} {Number(bet.odd1).toFixed(2)} + {bet.bookie2} {Number(bet.odd2).toFixed(2)}</div></div><span className="profit">{Number(bet.profit_pct).toFixed(2)}%</span></>} />
+              </div>
+            </section>
+          </main>
+          {toast && <div className={"toast " + toast.type}>{toast.message}</div>}
+        </>
+      );
+    }
+
+    function Stat({ icon, color = "", value, label }) {
+      return <div className="stat"><div className={"stat-icon " + color}>{icon}</div><div><strong>{value}</strong><span>{label}</span></div></div>;
+    }
+    function ArbTable({ arbs, simulate, useArbOdds }) {
+      return <table><thead><tr>{["#", "Match", "Sport", "Market", "Leg 1", "Bookie", "Odds", "Leg 2", "Bookie", "Odds", "Profit %", "Action"].map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{arbs.length ? arbs.map((arb, i) => <tr className="accent-line" key={i}><td>{i + 1}</td><td><strong>{arb.match}</strong></td><td>{arb.sport}</td><td>{arb.market}</td><td>{arb.leg1}</td><td><Bookie name={arb.bookie1} /></td><td className="odd">{Number(arb.odd1).toFixed(2)}</td><td>{arb.leg2}</td><td><Bookie name={arb.bookie2} /></td><td className="odd">{Number(arb.odd2).toFixed(2)}</td><td><span className={Number(arb.profit_pct) >= 5 ? "profit high" : "profit"}>{arb.profit_pct}%</span></td><td><div className="row-actions"><button className="primary" onClick={() => simulate(arb)}>Simulate</button><button onClick={() => useArbOdds(arb.odd1, arb.odd2)}>Calc</button></div></td></tr>) : <tr><td className="empty" colSpan="12">No arbitrage opportunities found.</td></tr>}</tbody></table>;
+    }
+    function Bookie({ name }) {
+      return <span className="bookie" style={{ background: colors[name] || "#475569" }}>{name}</span>;
+    }
+    function MatchCard({ name, data, saveMatch }) {
+      return <article className="match-card"><div className="match-head"><div><h3>{name}</h3><p>{data.sport} &nbsp; {data.league} &nbsp; Sample odds</p></div><span className="match-time">{formatTime(data.time)}</span></div><button className="tiny" onClick={() => saveMatch(name)}>Watch</button><Markets data={data} /></article>;
+    }
+    function Markets({ data }) {
+      return <>{data.match_winner && <Market title="Match Winner" odds={data.match_winner} />}{data.over_under && <Market title="Over/Under 2.5" odds={data.over_under} pair={["over", "under"]} labels={["Over", "Under"]} />}{data.btts && <Market title="Both Teams To Score" odds={data.btts} pair={["yes", "no"]} labels={["Yes", "No"]} />}</>;
+    }
+    function Market({ title, odds, pair, labels }) {
+      const entries = Object.entries(odds);
+      const cells = pair ? pair.map((key, i) => {
+        const [bookie, values] = best(entries, v => v[key] || 0);
+        return { label: labels[i], bookie, value: values[key] };
+      }) : entries.flatMap(([bookie, values]) => Object.entries(values).map(([key, value]) => ({ label: label(key), bookie, value })));
+      return <section className="market"><h4>{title}</h4><div className="odds-grid">{cells.map((cell, i) => <div className="odds-cell" key={i}><span>{cell.bookie}<small>{cell.label}</small></span><strong>{Number(cell.value).toFixed(2)}</strong></div>)}</div></section>;
+    }
+    function Field({ label, value, onChange, type = "text", step }) {
+      return <label>{label}<input type={type} step={step} value={value} onChange={e => onChange(e.target.value)} /></label>;
+    }
+    function CalcResult({ result }) {
+      if (!result) return <div>Enter odds and click Calculate to see guaranteed profit breakdown</div>;
+      if (result.error) return <div>{result.error}</div>;
+      const rows = [["Guaranteed Profit", result.profit_pct + "%", true], ["Total Stake", result.total_stake.toLocaleString() + " " + result.currency], ["Stake on Leg 1", result.stake1.toLocaleString() + " " + result.currency], ["Stake on Leg 2", result.stake2.toLocaleString() + " " + result.currency], ["Guaranteed Return", result.return_amount.toLocaleString() + " " + result.currency], ["Net Profit", result.profit.toLocaleString() + " " + result.currency, true]];
+      return <div>{rows.map(([label, value, big]) => <div className={big ? "result-row big" : "result-row"} key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>;
+    }
+    function AuthForm({ auth, setAuth, mode, setMode, submit }) {
+      return <form className="form" onSubmit={submit}><div className="tabs"><button type="button" className={mode === "login" ? "primary" : ""} onClick={() => setMode("login")}>Login</button><button type="button" className={mode === "register" ? "primary" : ""} onClick={() => setMode("register")}>Register</button></div>{mode === "register" && <Field label="Name" value={auth.name} onChange={name => setAuth({ ...auth, name })} />}<Field label="Email" type="email" value={auth.email} onChange={email => setAuth({ ...auth, email })} /><Field label="Password" type="password" value={auth.password} onChange={password => setAuth({ ...auth, password })} /><button className="primary" type="submit">{mode === "register" ? "Create Account" : "Login"}</button></form>;
+    }
+    function List({ title, items, render, empty, wide }) {
+      return <div className={wide ? "list wide" : "list"}><h3>{title}</h3>{items.length ? items.map((item, i) => <div className="list-row" key={i}>{render(item)}</div>) : <div className="empty">{empty}</div>}</div>;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
